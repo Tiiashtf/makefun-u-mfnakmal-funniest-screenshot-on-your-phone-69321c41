@@ -166,8 +166,67 @@ def bubble(x, y, text, time, me):
     return h
 
 
+# --- chat-background doodles -------------------------------------------
+# A faint WhatsApp-style doodle pattern tiled across the chat background.
+# The tile is fixed, so the render is byte-identical on every run; the
+# shapes are drawn before the bubbles, so they only show in the gaps.
+DOODLE_TILE = 96
+DOODLE_COLOUR = (219, 210, 198)
+# (shape, x-in-tile, y-in-tile, size): circles, plus signs and waves.
+DOODLES = [
+    ("circle", 12, 14, 3),
+    ("plus", 44, 30, 5),
+    ("circle", 70, 60, 2),
+    ("wave", 18, 74, 8),
+    ("plus", 78, 18, 4),
+    ("circle", 52, 84, 3),
+    ("wave", 58, 40, 7),
+    ("plus", 26, 52, 4),
+    ("circle", 86, 76, 2),
+    ("wave", 34, 8, 6),
+]
+
+
+def _doodle_plus(cx, cy, r, colour):
+    """A small plus sign centred on (cx, cy) with arm length r."""
+    fill_rect(cx - r, cy - 1, cx + r + 1, cy + 2, colour)
+    fill_rect(cx - 1, cy - r, cx + 2, cy + r + 1, colour)
+
+
+def _doodle_wave(x, y, w, colour):
+    """A short two-pixel wave running right from (x, y)."""
+    for dx in range(w):
+        dy = (dx // 3) % 2
+        set_px(x + dx, y + dy, colour)
+        set_px(x + dx, y + dy + 1, colour)
+
+
+def _doodle_shape(kind, x, y, size, colour):
+    """Draw one doodle shape of the given kind at (x, y)."""
+    if kind == "circle":
+        fill_circle(x, y, size, colour)
+    elif kind == "plus":
+        _doodle_plus(x, y, size, colour)
+    else:
+        _doodle_wave(x, y, size * 2, colour)
+
+
+def doodles():
+    """Tile the doodle pattern over the whole screen.
+
+    Later drawing (header, banner, bubbles, input bar) paints over the
+    parts outside the chat area, so the pattern only shows between the
+    bubbles — exactly where a chat app shows its wallpaper.
+    """
+    for ty in range(0, H, DOODLE_TILE):
+        for tx in range(0, W, DOODLE_TILE):
+            for kind, dx, dy, size in DOODLES:
+                _doodle_shape(kind, tx + dx, ty + dy, size, DOODLE_COLOUR)
+
+
 def render():
     fill_rect(0, 0, W, H, CHAT_BG)
+    doodles()
 
     # --- status bar ---
     fill_rect(0, 0, W, 40, WHITE)
