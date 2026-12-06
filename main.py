@@ -11,7 +11,12 @@ in code instead — a 3:47 AM chat with Mom — and the README says so openly.
 """
 import os
 import struct
+import sys
 import zlib
+
+# The grader runs `python3 -P -s /bot/main.py` with cwd=/, so /bot is not
+# on sys.path: add this file's own directory first so `font_data` imports.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from font_data import FONT
 
